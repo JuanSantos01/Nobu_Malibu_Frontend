@@ -161,4 +161,56 @@
     <div class="back-arrow">↑</div>
     <div class="back-text">Top</div>
   </div>
+<!-- ================= CHATBOT PRO MAX ================= -->
+<div class="chatbot">
+
+  <!-- BOTÓN -->
+  <div class="chatbot-btn" (click)="toggleChat()">
+    💬
+  </div>
+
+  <!-- HINT -->
+  <div class="chatbot-hint" *ngIf="showHint" (click)="openChat()">
+    👋 Need help choosing your experience?
+  </div>
+
+  <!-- CHAT -->
+  <div class="chatbot-box" *ngIf="isOpen">
+
+    <!-- HEADER -->
+    <div class="chatbot-header">
+      <span>Nobu Assistant</span>
+      <button (click)="toggleChat()">✕</button>
+    </div>
+
+    <!-- MENSAJES -->
+    <div class="chatbot-body">
+
+      <div *ngFor="let msg of messages" 
+           [class.user]="msg.role === 'user'"
+           [class.bot]="msg.role === 'bot'">
+        {{ msg.text }}
+      </div>
+
+      <!-- TYPING -->
+      <div *ngIf="isTyping" class="typing">
+        <span></span><span></span><span></span>
+      </div>
+
+      <!-- QUICK -->
+      <div class="quick" *ngIf="showQuick">
+        <button (click)="quick('menu')">View Menu</button>
+        <button (click)="quick('reserve')">Reserve</button>
+        <button (click)="quick('location')">Location</button>
+      </div>
+
+    </div>
+
+    <!-- INPUT -->
+    <div class="chatbot-input">
+      <input [(ngModel)]="input" (keyup.enter)="send()" placeholder="Ask something..." />
+      <button (click)="send()">➤</button>
+    </div>
+
+  </div>
 </div>

@@ -1,11 +1,11 @@
 <div class="login-bg">
-  <!-- Efectos de partículas en el fondo -->
   <div class="particles"></div>
   
   <nz-spin [nzSpinning]="isSpinning" [nzSize]="'large'" nzTip="Working...">
     <div class="login-container">
       <div class="login-card">
-        <!-- Logo con efecto LED mejorado -->
+
+        <!-- LOGO -->
         <div class="logo-container">
           <div class="led-ring">
             <div class="led-segment"></div>
@@ -27,14 +27,16 @@
           <p>Please log in to your account</p>
         </div>
 
-        <!-- Mensajes de error -->
+        <!-- ERROR -->
         <div *ngIf="errorMessage" class="error-message" [class.show]="errorMessage">
           <div class="error-icon">⚠️</div>
           <div class="error-text">{{ errorMessage }}</div>
           <div class="error-close" (click)="clearError()">×</div>
         </div>
 
+        <!-- FORM -->
         <form nz-form [formGroup]="validateForm" (ngSubmit)="submitForm()">
+
           <nz-form-item>
             <nz-form-control nzErrorTip="Please input your email!">
               <nz-input-group nzPrefixIcon="mail" [class.error]="hasError">
@@ -79,15 +81,22 @@
             Log in
           </button>
 
+          <!-- 🔥 BOTÓN GOOGLE (AQUÍ ESTÁ LA CLAVE) -->
+          <div class="google-login-container">
+            <p class="divider">or</p>
+            <div id="googleBtn"></div>
+          </div>
+
           <div class="login-footer">
             Or <a routerLink="/register">register now</a>
           </div>
+
         </form>
       </div>
     </div>
   </nz-spin>
 
-  <!-- Dirección + Imagen -->
+  <!-- INFO BOX -->
   <div class="login-info-box">
     <img
       src="/assets/NobuMalibu1.jpg"
@@ -99,7 +108,7 @@
         href="https://www.google.com/maps?q=22706+Pacific+Coast+Hwy,+Malibu,+CA+90265,+Estados+Unidos"
         target="_blank"
       >
-        22706 Pacific Coast Hwy, Malibu, CA 90265, Estados Unidos
+       Pacific Coast Hwy, Nobu Malibu, CA 90265, Estados Unidos
       </a>
     </p>
   </div>

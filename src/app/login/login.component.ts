@@ -1,16 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { NzNotificationService } from 'ng-zorro-antd/notification';
 import { AuthService } from '../services/auth/auth.service';
 import { UserStorageService } from '../services/storage/user-storage.service';
 
+declare const google: any;
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, AfterViewInit {
 
   validateForm!: FormGroup;
   isSpinning = false;
@@ -22,7 +24,7 @@ export class LoginComponent implements OnInit {
     private authService: AuthService,
     private notification: NzNotificationService,
     private router: Router,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.validateForm = this.fb.group({
@@ -32,114 +34,180 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  submitForm(): void {
-    // Validar el formulario antes de enviar
-    if (this.validateForm.invalid) {
-      Object.keys(this.validateForm.controls).forEach(key => {
-        const control = this.validateForm.get(key);
-        if (control?.invalid) {
-          control.markAsDirty();
-          control.updateValueAndValidity();
+  // 🔥 SE EJECUTA CUANDO YA EXISTE EL HTML
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.loadGoogle();
+    }, 500); // 🔥 pequeña espera evita errores
+  }
+
+  // =========================
+  // 🔥 GOOGLE INIT
+  // =========================
+  loadGoogle() {
+    if (typeof google === 'undefined') {
+      console.error('❌ Google script not loaded');
+      return;
+    }
+
+    const button = document.getElementById("googleBtn");
+
+    if (!button) {
+      console.error('❌ googleBtn no existe en el HTML');
+      return;
+    }
+
+    google.accounts.id.initialize({
+      client_id: '547508998396-tmaqfejbsmrevlgkfflsieptrn73lr1p.apps.googleusercontent.com',
+      callback: (response: any) => this.handleGoogleLogin(response),
+      auto_select: false,
+      cancel_on_tap_outside: true
+    });
+
+    google.accounts.id.renderButton(button, {
+      theme: "outline",
+      size: "large",
+      width: 250
+    });
+
+    // 🔥 OPCIONAL (mejora UX)
+    google.accounts.id.prompt();
+  }
+
+  // =========================
+  // 🔥 LOGIN GOOGLE
+  // =========================
+  handleGoogleLogin(response: any) {
+
+    if (!response || !response.credential) {
+      console.error('❌ No viene token de Google');
+      return;
+    }
+
+    const token = response.credential;
+
+    console.log("✅ TOKEN GOOGLE:", token);
+
+    this.authService.loginWithGoogle(token).subscribe({
+      next: (res: any) => {
+
+        console.log("✅ BACKEND RESPONSE:", res);
+
+        if (!res || !res.jwt) {
+          this.notification.error('ERROR', 'Invalid backend response');
+          return;
         }
+
+        const user = {
+          id: res.userId,
+          role: res.userRole
+        };
+
+        UserStorageService.saveUser(user);
+        UserStorageService.saveToken(res.jwt);
+
+        if (UserStorageService.isAdminLoggedIn()) {
+          this.router.navigateByUrl('admin/dashboard');
+        } else {
+          this.router.navigateByUrl('customer/dashboard');
+        }
+
+        this.notification.success(
+          'SUCCESS',
+          'Logged in with Google!',
+          { nzDuration: 3000 }
+        );
+      },
+      error: (err) => {
+        console.error("❌ GOOGLE LOGIN ERROR:", err);
+
+        this.notification.error(
+          'ERROR',
+          'Google login failed',
+          { nzDuration: 5000 }
+        );
+      }
+    });
+  }
+
+  // =========================
+  // 🔐 LOGIN NORMAL
+  // =========================
+  submitForm(): void {
+    if (this.validateForm.invalid) {
+      Object.values(this.validateForm.controls).forEach(control => {
+        control.markAsDirty();
+        control.updateValueAndValidity();
       });
       return;
     }
 
     this.isSpinning = true;
-    this.clearError(); // Limpiar errores previos
+    this.clearError();
 
     this.authService.login(this.validateForm.value).subscribe(
       (res) => {
         this.isSpinning = false;
-        
-        if (res.userId != null) {
-          console.log(res);
+
+        if (res && res.userId != null) {
+
           const user = {
             id: res.userId,
             role: res.userRole
-          }
-          console.log(user);
+          };
+
           UserStorageService.saveUser(user);
           UserStorageService.saveToken(res.jwt);
-          
-          // Redirigir según el rol
+
           if (UserStorageService.isAdminLoggedIn()) {
             this.router.navigateByUrl('admin/dashboard');
-          } else if (UserStorageService.isCustomerLoggedIn()) {
+          } else {
             this.router.navigateByUrl('customer/dashboard');
           }
-          
-          // Mostrar notificación de éxito
+
           this.notification.success(
             'SUCCESS',
-            `Welcome back!`,
+            'Welcome back!',
             { nzDuration: 3000 }
           );
-          
+
         } else {
-          this.showError('Username not found or incorrect password');
+          this.showError('Username or password incorrect');
         }
       },
       (error) => {
         this.isSpinning = false;
-        console.error('Login error:', error);
-        
-        // Manejar diferentes tipos de errores
+
         if (error.status === 401) {
-          this.showError('Invalid credentials. Please verify your username and password.');
+          this.showError('Invalid credentials');
         } else if (error.status === 404) {
-          this.showError('User not found. Please check your email address.');
-        } else if (error.status === 0 || error.status === 500) {
-          this.showError('Server error. Please try again later.');
+          this.showError('User not found');
         } else {
-          this.showError('Connection error. Check your internet connection.');
+          this.showError('Server error');
         }
-        
-        // También mantener la notificación original de ng-zorro si lo deseas
+
         this.notification.error(
           'ERROR',
-          `Login failed: ${error.message || 'Unknown error'}`,
+          'Login failed',
           { nzDuration: 5000 }
         );
       }
     );
   }
 
+  // =========================
+  // UI HELPERS
+  // =========================
   private showError(message: string): void {
     this.errorMessage = message;
     this.hasError = true;
-    
-    // Agregar clase de shake al formulario
-    const formElement = document.querySelector('form');
-    formElement?.classList.add('form-shake');
-    
-    // Agregar clase de error a los inputs
-    const inputElements = document.querySelectorAll('input[nz-input]');
-    inputElements.forEach(input => input.classList.add('error'));
-    
-    // Remover las clases después de la animación
-    setTimeout(() => {
-      formElement?.classList.remove('form-shake');
-    }, 500);
-
-    // Auto-eliminar el mensaje después de 8 segundos
-    setTimeout(() => {
-      if (this.errorMessage === message) {
-        this.clearError();
-      }
-    }, 8000);
   }
 
   clearError(): void {
     this.errorMessage = '';
     this.hasError = false;
-    
-    // Remover clases de error de los inputs
-    const inputElements = document.querySelectorAll('input[nz-input]');
-    inputElements.forEach(input => input.classList.remove('error'));
   }
 
-  // Método para limpiar error cuando el usuario empiece a escribir
   onInputChange(): void {
     if (this.hasError) {
       this.clearError();

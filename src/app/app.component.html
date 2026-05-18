@@ -1,6 +1,6 @@
 <!-- Header para usuarios no logueados -->
 <div *ngIf="!isCustomerLoggedIn && !isAdminLoggedIn">
-  <nz-header class="main-header" style="background-color: hsl(43, 68%, 70%);">
+  <nz-header class="main-header">
     <div class="nav-container">
       <div class="logo-container">
         <img src="assets/logo3.png" alt="Logo" class="logo" />
@@ -15,6 +15,9 @@
         <span></span>
         <span></span>
       </div>
+      
+      <!-- Overlay para cerrar el menú -->
+      <div class="nav-overlay" [class.open]="menuOpen" (click)="closeMenu()"></div>
       
       <div class="nav-links" [class.open]="menuOpen">
         <a nz-button nzType="link" routerLink="/home" routerLinkActive="active" (click)="closeMenu()">
@@ -36,7 +39,7 @@
 
 <!-- Header para admin -->
 <div *ngIf="isAdminLoggedIn">
-  <nz-header class="main-header" style="background-color: #e6c97e;">
+  <nz-header class="main-header">
     <div class="nav-container">
       <div class="logo-container">
         <img src="assets/logo3.png" alt="Logo" class="logo" />
@@ -51,6 +54,9 @@
         <span></span>
         <span></span>
       </div>
+      
+      <!-- Overlay para cerrar el menú -->
+      <div class="nav-overlay" [class.open]="menuOpen" (click)="closeMenu()"></div>
       
       <div class="nav-links" [class.open]="menuOpen">
         <a nz-button nzType="link" routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeMenu()">
@@ -84,7 +90,7 @@
 
 <!-- Header para customer -->
 <div *ngIf="isCustomerLoggedIn">
-  <nz-header class="main-header" style="background-color: #e6c97e;">
+  <nz-header class="main-header">
     <div class="nav-container">
       <div class="logo-container">
         <img src="assets/logo3.png" alt="Logo" class="logo" />
@@ -99,6 +105,9 @@
         <span></span>
         <span></span>
       </div>
+      
+      <!-- Overlay para cerrar el menú -->
+      <div class="nav-overlay" [class.open]="menuOpen" (click)="closeMenu()"></div>
       
       <div class="nav-links" [class.open]="menuOpen">
         <a nz-button nzType="link" routerLink="/customer/dashboard" routerLinkActive="active" (click)="closeMenu()">
@@ -125,11 +134,11 @@
 <!-- Modal de confirmación para logout -->
 <nz-modal 
   [(nzVisible)]="isLogoutModalVisible"
-  nzTitle="Confirmar Cierre de Sesión" 
+  nzTitle="Confirm Logout" 
   (nzOnCancel)="handleLogoutCancel()"
   (nzOnOk)="handleLogoutOk()"
-  nzOkText="Sí, Cerrar Sesión"
-  nzCancelText="Cancelar"
+  nzOkText="Yes, Log Out"
+  nzCancelText="Cancel"
   nzOkType="primary"
   nzOkDanger>
   <div *nzModalContent>
@@ -144,4 +153,3 @@
 <div class="router-container">
   <router-outlet></router-outlet>
 </div>
-<router-outlet></router-outlet>

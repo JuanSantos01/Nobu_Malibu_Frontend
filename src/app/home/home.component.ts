@@ -6,13 +6,26 @@ import { Component, HostListener, ElementRef, ViewChild, AfterViewInit } from '@
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements AfterViewInit {
+
   @ViewChild('restaurantDescription') restaurantDescription!: ElementRef;
 
   contactPhone: string = '+57301454545';
   contactEmail: string = 'juanpabloalvix@gmail.com';
   isScrolled: boolean = false;
-  statsAnimated: boolean = false;
 
+  // ================= CHATBOT PRO MAX =================
+  isOpen = false;
+  showHint = false;
+  isTyping = false;
+  showQuick = true;
+
+  input = '';
+
+  messages: { text: string; role: 'user' | 'bot' }[] = [
+    { text: 'Welcome to Nobu Malibu 🍣 How can I assist you today?', role: 'bot' }
+  ];
+
+  // ================= STATS =================
   animatedStats = {
     years: 0,
     awards: 0,
@@ -24,7 +37,7 @@ export class HomeComponent implements AfterViewInit {
     awards: 15,
     dishes: 50
   };
-  
+
   features = [
     {
       icon: '🍣',
@@ -97,14 +110,95 @@ export class HomeComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.setupScrollAnimation();
-    // Start animation after a short delay
+
     setTimeout(() => {
       this.animateStats();
     }, 1000);
+
+    // Mostrar hint automático
+    setTimeout(() => {
+      this.showHint = true;
+    }, 2000);
   }
 
+  // ================= CHATBOT =================
+
+  toggleChat(): void {
+    this.isOpen = !this.isOpen;
+    this.showHint = false;
+  }
+
+  openChat(): void {
+    this.isOpen = true;
+    this.showHint = false;
+  }
+
+  quick(type: string): void {
+    if (type === 'menu') this.sendAuto('Show me the menu');
+    if (type === 'reserve') this.sendAuto('I want to reserve');
+    if (type === 'location') this.sendAuto('Where are you located?');
+  }
+
+  sendAuto(text: string): void {
+    this.messages.push({ text, role: 'user' });
+    this.handleAI(text);
+  }
+
+  send(): void {
+    if (!this.input.trim()) return;
+
+    const text = this.input;
+    this.messages.push({ text, role: 'user' });
+
+    this.input = '';
+    this.showQuick = false;
+
+    this.handleAI(text);
+  }
+
+  // ================= IA =================
+  async handleAI(text: string): Promise<void> {
+    this.isTyping = true;
+    this.scrollToBottom();
+
+    try {
+  const response = await fetch('http://localhost:8080/api/chatbot/chat', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  body: JSON.stringify({ message: text })
+});
+
+const data = await response.json();
+const reply = data.response || data.reply || "No response from server";
+
+      this.messages.push({ text: reply, role: 'bot' });
+
+    } catch (error) {
+      this.messages.push({
+        text: 'Connection error. Please try again later.',
+        role: 'bot'
+      });
+    }
+
+    this.isTyping = false;
+    this.scrollToBottom();
+  }
+
+  private scrollToBottom(): void {
+    setTimeout(() => {
+      const el = document.querySelector('.chatbot-body');
+      el?.scrollTo({
+        top: el.scrollHeight,
+        behavior: 'smooth'
+      });
+    });
+  }
+
+  // ================= FUNCIONES ORIGINALES =================
+
   private setupScrollAnimation(): void {
-    // Simple scroll detection for back to top button
     window.addEventListener('scroll', this.checkScroll.bind(this));
   }
 
@@ -114,27 +208,22 @@ export class HomeComponent implements AfterViewInit {
     this.animateNumber('dishes', 0, this.finalStats.dishes, 2000);
   }
 
-  private animateNumber(stat: keyof typeof this.animatedStats, start: number, end: number, duration: number): void {
+  private animateNumber(
+    stat: keyof typeof this.animatedStats,
+    start: number,
+    end: number,
+    duration: number
+  ): void {
     const startTime = performance.now();
-    
-    const updateNumber = (currentTime: number) => {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      
-      // Easing function for smooth animation
-      const easeOutQuart = 1 - Math.pow(1 - progress, 4);
-      const currentValue = Math.floor(start + (end - start) * easeOutQuart);
-      
-      this.animatedStats[stat] = currentValue;
-      
-      if (progress < 1) {
-        requestAnimationFrame(updateNumber);
-      } else {
-        this.animatedStats[stat] = end;
-      }
+
+    const update = (time: number) => {
+      const progress = Math.min((time - startTime) / duration, 1);
+      this.animatedStats[stat] = Math.floor(start + (end - start) * progress);
+
+      if (progress < 1) requestAnimationFrame(update);
     };
-    
-    requestAnimationFrame(updateNumber);
+
+    requestAnimationFrame(update);
   }
 
   callPhone(): void {
@@ -142,12 +231,12 @@ export class HomeComponent implements AfterViewInit {
   }
 
   sendEmail(): void {
-    window.open(`mailto:${this.contactEmail}?subject=Nobu Malibu Inquiry&body=Hello, I would like to get more information about...`, '_self');
+    window.open(`mailto:${this.contactEmail}`, '_self');
   }
 
   scrollToContent(): void {
     if (this.restaurantDescription) {
-      this.restaurantDescription.nativeElement.scrollIntoView({ 
+      this.restaurantDescription.nativeElement.scrollIntoView({
         behavior: 'smooth',
         block: 'start'
       });

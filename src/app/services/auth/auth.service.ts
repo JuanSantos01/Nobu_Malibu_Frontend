@@ -1,75 +1,107 @@
-import { HttpClient, HttpHeaders, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, map, Observable, of, tap } from 'rxjs';
+import { catchError, Observable, of, tap } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { UserStorageService } from '../storage/user-storage.service';
 
 const BASIC_URL = environment['BASIC_URL'];
-export const AUTH_HEADER = 'authorization';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
+  // =========================
+  // 🔐 LOGIN NORMAL
+  // =========================
   login(loginRequest: any): Observable<any> {
-    return this.http.post<[]>(BASIC_URL + "api/auth/login", loginRequest);
-  }
-
-  register(data): Observable<any> {
-    console.log(data);
-    return this.http.post(BASIC_URL + "api/auth/signup", data);
-  }
-
-  getUserById(): Observable<any> {
-    const userId = UserStorageService.getUserId();
-    return this.http
-      .get<[]>(BASIC_URL + `api/auth/user/${userId}`, {
-        headers: this.createAuthorizationHeader(),
-      })
-      .pipe(
-        tap((_) => this.log('User Fetched successfully')),
-        catchError(this.handleError<[]>('Error Fetching User', []))
-      );
-  }
-
-  updateUser(data): Observable<any> {
-    return this.http
-      .post<[]>(BASIC_URL + `api/auth/update`, data, {
-        headers: this.createAuthorizationHeader(),
-      })
-      .pipe(
-        tap((_) => this.log('User Updated successfully')),
-        catchError(this.handleError<[]>('Error Updating User', []))
-      );
-  }
-
-  createAuthorizationHeader(): HttpHeaders {
-    let authHeaders: HttpHeaders = new HttpHeaders();
-    return authHeaders.set(
-      'Authorization',
-      'Bearer ' + UserStorageService.getToken()
+    return this.http.post(`${BASIC_URL}api/auth/login`, loginRequest).pipe(
+      tap(() => this.log('Login request sent')),
+      catchError(this.handleError('Login failed'))
     );
   }
 
-
-  log(message: string): void {
-    console.log(`User Auth Service: ${message}`);
+  // =========================
+  // 🔥 LOGIN CON GOOGLE
+  // =========================
+  loginWithGoogle(idToken: string): Observable<any> {
+    return this.http.post(`${BASIC_URL}api/auth/google`, {
+      idToken: idToken
+    }).pipe(
+      tap(() => this.log('Google login request sent')),
+      catchError(this.handleError('Google login failed'))
+    );
   }
 
-  handleError<T>(operation = 'operation', result?: T): any {
-    return (error: any): Observable<T> => {
+  // =========================
+  // 📝 REGISTER
+  // =========================
+  register(data: any): Observable<any> {
+    return this.http.post(`${BASIC_URL}api/auth/signup`, data).pipe(
+      tap(() => this.log('Register request sent')),
+      catchError(this.handleError('Register failed'))
+    );
+  }
 
-      // TODO: send the error to remote logging infrastructure
-      console.error(error); // log to console instead
+  // =========================
+  // 👤 GET USER
+  // =========================
+  getUserById(): Observable<any> {
+    const userId = UserStorageService.getUserId();
 
-      // TODO: better job of transforming error for user consumption
-      this.log(`${operation} failed: ${error.message}`);
+    return this.http.get(`${BASIC_URL}api/auth/user/${userId}`, {
+      headers: this.createAuthorizationHeader(),
+    }).pipe(
+      tap(() => this.log('User fetched successfully')),
+      catchError(this.handleError('Error fetching user'))
+    );
+  }
 
-      // Let the app keep running by returning an empty result.
-      return of(result as T);
+  // =========================
+  // ✏️ UPDATE USER
+  // =========================
+  updateUser(data: any): Observable<any> {
+    return this.http.post(`${BASIC_URL}api/auth/update`, data, {
+      headers: this.createAuthorizationHeader(),
+    }).pipe(
+      tap(() => this.log('User updated successfully')),
+      catchError(this.handleError('Error updating user'))
+    );
+  }
+
+  // =========================
+  // 🔐 HEADER JWT
+  // =========================
+  private createAuthorizationHeader(): HttpHeaders {
+    const token = UserStorageService.getToken();
+
+    return new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+  }
+
+  // =========================
+  // 🧠 LOG
+  // =========================
+  private log(message: string): void {
+    console.log(`[AuthService]: ${message}`);
+  }
+
+  // =========================
+  // ⚠️ HANDLE ERROR
+  // =========================
+  private handleError(operation = 'operation', result?: any) {
+    return (error: any): Observable<any> => {
+      console.error(`❌ ${operation}:`, error);
+
+      if (error.status === 0) {
+        console.error('🚨 Backend no responde (CORS o servidor apagado)');
+      }
+
+      return of(result);
     };
   }
 }

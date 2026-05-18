@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
+import { CommonModule } from '@angular/common'; // <-- Agrega esta importación
 
 import { registerLocaleData } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
@@ -12,6 +13,7 @@ import { AppComponent } from './app.component';
 import { DemoNgZorroAntdModule } from './DemoNgZorroAntdModule';
 import { LoginComponent } from './login/login.component';
 import { SignupComponent } from './signup/signup.component';
+import { HomeComponent } from './home/home.component'; // <-- Agrega esta importación
 
 registerLocaleData(en);
 
@@ -20,6 +22,7 @@ registerLocaleData(en);
     AppComponent,
     LoginComponent,
     SignupComponent,
+    HomeComponent, // <-- Agrega HomeComponent aquí
   ],
   imports: [
     BrowserModule,
@@ -28,7 +31,8 @@ registerLocaleData(en);
     HttpClientModule,
     BrowserAnimationsModule,
     DemoNgZorroAntdModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    CommonModule // <-- Agrega CommonModule aquí
   ],
   providers: [{ provide: NZ_I18N, useValue: en_US }],
   bootstrap: [AppComponent]

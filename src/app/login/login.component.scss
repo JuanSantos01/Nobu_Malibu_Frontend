@@ -12,6 +12,7 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   padding: 20px;
   box-sizing: border-box;
+  flex-direction: column;
 }
 
 /* Efecto de partículas animadas */
@@ -49,6 +50,7 @@
   max-width: 420px;
   padding: 0;
   margin: 0 auto;
+  order: 1;
 }
 
 .login-card {
@@ -369,12 +371,9 @@ input[nz-input]::placeholder {
 }
 
 /* =========================
-   CAJA DE INFORMACIÓN MEJORADA
+   CAJA DE INFORMACIÓN MEJORADA - AHORA RESPONSIVA
 ========================= */
 .login-info-box {
-  position: fixed;
-  bottom: 40px;
-  right: 40px;
   background: rgba(30, 30, 30, 0.95);
   border: 1px solid rgba(255, 215, 0, 0.3);
   padding: 18px;
@@ -392,23 +391,26 @@ input[nz-input]::placeholder {
     0 0 30px rgba(255, 215, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
   transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  order: 2;
+  margin-top: 30px;
+  width: 100%;
 }
 
 @keyframes infoBoxEntrance {
   0% {
     opacity: 0;
-    transform: translateX(30px) scale(0.9);
+    transform: translateY(20px) scale(0.9);
   }
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
 .login-info-box:hover {
-  transform: translateY(-8px) scale(1.02);
+  transform: translateY(-5px) scale(1.02);
   box-shadow: 
-    0 15px 40px rgba(255, 215, 0, 0.25),
+    0 10px 30px rgba(255, 215, 0, 0.25),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -429,6 +431,7 @@ input[nz-input]::placeholder {
   transition: all 0.3s ease;
   text-align: center;
   line-height: 1.4;
+  word-break: break-word;
 }
 
 .restaurant-address a:hover {
@@ -573,19 +576,52 @@ input[nz-input].error {
 }
 
 /* =========================
-   RESPONSIVE MEJORADO
+   RESPONSIVE MEJORADO - ESTRUCTURA PRINCIPAL
 ========================= */
 
-/* Tablets y pantallas medianas */
-@media (max-width: 1024px) {
+/* Desktop - posición original */
+@media (min-width: 1025px) {
+  .login-bg {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+  }
+  
   .login-info-box {
-    right: 30px;
-    bottom: 30px;
+    position: fixed;
+    bottom: 40px;
+    right: 40px;
+    max-width: 280px;
+    margin-top: 0;
+    order: 3;
+  }
+  
+  .login-container {
+    order: 1;
+  }
+}
+
+/* Tablets y pantallas medianas */
+@media (max-width: 1024px) and (min-width: 769px) {
+  .login-bg {
+    flex-direction: column;
+    gap: 30px;
+  }
+  
+  .login-info-box {
+    max-width: 400px;
+    margin-top: 20px;
   }
 }
 
 /* Tablets pequeñas y móviles grandes */
 @media (max-width: 768px) {
+  .login-bg {
+    flex-direction: column;
+    gap: 25px;
+  }
+  
   .login-container {
     max-width: 380px;
   }
@@ -630,10 +666,6 @@ input[nz-input].error {
   }
   
   .login-info-box {
-    position: relative;
-    bottom: auto;
-    right: auto;
-    margin: 30px auto 0;
     max-width: 380px;
     width: 100%;
   }
@@ -647,9 +679,10 @@ input[nz-input].error {
 @media (max-width: 576px) {
   .login-bg {
     padding: 15px;
-    align-items: flex-start;
+    align-items: center;
     min-height: 100vh;
     height: auto;
+    gap: 20px;
   }
   
   .login-container {
@@ -714,8 +747,9 @@ input[nz-input].error {
   }
   
   .login-info-box {
-    margin-top: 25px;
+    margin-top: 20px;
     padding: 15px;
+    max-width: 100%;
   }
   
   .restaurant-photo {
@@ -738,6 +772,7 @@ input[nz-input].error {
 @media (max-width: 375px) {
   .login-bg {
     padding: 10px;
+    gap: 15px;
   }
   
   .login-card {
@@ -799,6 +834,10 @@ input[nz-input].error {
   .restaurant-photo {
     height: 120px;
   }
+  
+  .restaurant-address a {
+    font-size: 12px;
+  }
 }
 
 /* Optimización para orientación landscape en móviles */
@@ -807,10 +846,21 @@ input[nz-input].error {
     align-items: flex-start;
     padding-top: 20px;
     padding-bottom: 20px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
   }
   
   .login-container {
-    max-width: 400px;
+    max-width: 320px;
+    order: 1;
+  }
+  
+  .login-info-box {
+    max-width: 280px;
+    margin-top: 0;
+    order: 2;
   }
   
   .logo-container {
@@ -858,4 +908,23 @@ input[nz-input].error {
   .login-options {
     margin-bottom: 20px;
   }
+  
+  .login-header h2 {
+    font-size: 22px;
+    margin-bottom: 5px;
+  }
+  
+  .login-header p {
+    font-size: 12px;
+  }
+}
+
+/* Mejoras para textos largos en direcciones */
+.restaurant-address {
+  text-align: center;
+}
+
+.restaurant-address a {
+  word-break: break-word;
+  hyphens: auto;
 }
